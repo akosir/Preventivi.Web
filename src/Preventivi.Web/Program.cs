@@ -113,6 +113,9 @@ builder.Services.AddScoped<
 builder.Services.AddSingleton<DistintaBasePdfGenerator>();
 builder.Services.AddSingleton<DistintaBaseExcelService>();
 builder.Services.AddSingleton<ArticoliExcelService>();
+builder.Services.AddSingleton<MaterialiExcelService>();
+builder.Services.AddScoped<IMaterialiImportazioneRepository, MaterialiImportazioneRepository>();
+builder.Services.AddScoped<IMaterialiImportazioneService, MaterialiImportazioneService>();
 builder.Services.AddScoped<IArticoliImportazioneRepository, ArticoliImportazioneRepository>();
 builder.Services.AddScoped<IArticoliImportazioneService, ArticoliImportazioneService>();
 

@@ -2814,6 +2814,89 @@ I casi negativi e di concorrenza restano coperti dalle verifiche automatiche
 descritte, senza estendere il riscontro utente a prove non dichiarate.
 Commit e push del pacchetto richiesti esplicitamente dall'utente.
 
+### 5.36 Importazione Excel Materiali — Decisioni 397–401
+
+**Classificazione:** [D]. Decisioni e implementazione confermate separatamente
+dall'utente nella sessione Work del 28 novembre 2026.
+
+- **397 — Modello semplice.** Un foglio operativo Materiali con Codice,
+  Descrizione, Tipo materiale, UM, Costo unitario, Gestione acquisto,
+  Fornitore e Note. Gli altri fogli contengono istruzioni ed elenchi.
+- **398 — Selezioni guidate.** Menu per tipo, UM, gestione acquisto e
+  fornitore; riferimenti per codice, senza ID del database.
+- **399 — Solo nuovi materiali.** Rifiutare codici gia presenti anche non
+  attivi e duplicati nel file; nessun aggiornamento o riattivazione implicita.
+- **400 — Anteprima completa.** Mostrare tutti i valori e gli errori per
+  foglio/riga/campo, senza scrivere dati applicativi.
+- **401 — Conferma unica.** Applicazione dell'intero file in transazione,
+  controlli ripetuti e registro dell'esito. Nessuna importazione parziale.
+
+**Implementazione [C].** Collegamento Importa Excel nell'elenco Materiali e
+pagina PFW protetta dal permesso Anagrafiche. Foglio Materiali con intestazioni
+leggibili, codici trattati come testo, menu su tutte le righe e supporti UM e
+Fornitori con descrizioni. Gli elenchi al download includono soltanto attivi;
+la conferma ricontrolla quelli correnti nel database.
+
+Campi obbligatori: Codice (50), Descrizione (200), Tipo materiale, UM (10),
+Costo unitario e Gestione acquisto. Costo zero esplicito ammesso, nessun
+default implicito; massimo 14 cifre intere e 4 decimali senza arrotondamenti.
+Virgola o punto decimale, separatori delle migliaia rifiutati. Tipi coerenti
+con l'anagrafica: Materia prima, Accessorio, Semilavorato. Gestione acquisto
+Si/No; Fornitore facoltativo (30), ammesso solo se gestione acquisto Si;
+Note facoltative (500). I materiali inseriti sono attivi.
+
+Catena UI -> IMaterialiImportazioneService -> repository -> SQL. Anteprima
+protetta per 20 minuti, legata a file, SHA-256, nome, utente autenticato e
+identificativo operazione stabile. La conferma ricontrolla il contenuto; SQL
+valida di nuovo nella transazione e rifiuta codici concorrenti, UM/fornitori
+non piu attivi, duplicati e riapplicazioni del file. Nessun fallback Sistema.
+Gli errori prima della chiamata SQL non scrivono nel registro.
+
+PFW_05_Importazione_Materiali.sql richiede 2026112701 e registra 2026112801,
+codice PFW-IMPORT-MATERIALI, richiesto dall'app aggiornata. Nuovi oggetti:
+MaterialiImportazioni, indice univoco delle impronte completate, trigger
+immutabile, Anagrafiche_Materiali_Importazione_Valida e _Applica.
+La validazione usa le collation installate delle tre colonne codice.
+sp_getapplock e UPDLOCK/HOLDLOCK conservano i controlli fino al commit;
+@@ROWCOUNT deve corrispondere al file. Il fallimento annulla gli inserimenti
+e registra Rifiutata con zero materiali, senza modificare esiti precedenti.
+Nessun allegato importato, nessuna nuova UM/fornitore e nessun aggiornamento
+di materiali esistenti, distinte o valori dei preventivi.
+
+**Verifiche [C].** Compilazione Web senza avvisi/errori. 353 test Web e
+102 Data superati (455 totali), con repository simulati: file, decimali,
+codici con zeri iniziali, menu/elenchi, validazione, anteprima senza scritture,
+autorizzazione, token/file modificato, scadenza, cambio utente e rifiuti.
+ScriptDom: quattro batch validi (esterno, due procedure, trigger); SHA-256
+del payload verificato. Modello generato: validazione OpenXML senza errori.
+Letture sul database configurato PreventiviProduzione hanno confermato tipi,
+lunghezze, collation delle colonne coinvolte e versione corrente 2026112701.
+Non sono state eseguite scritture o migrazioni sul database dall'agente.
+Queste verifiche non attestano applicazione SQL, apertura in Excel o collaudo
+runtime della nuova pagina. Nessun commit o push.
+
+**Collaudo da eseguire.** Applicare PFW_05 sul database previsto e riavviare
+l'app; verificare modello, menu e codici con zeri iniziali. Importare un
+materiale ad acquisto con fornitore e uno senza acquisto/fornitore, controllare
+anteprima, conferma e riapertura. Provare codici esistenti/non attivi,
+duplicati, UM/fornitore non attivi, costo negativo o oltre precisione,
+fornitore senza acquisto, testi oltre limite e formule. Cambiare i dati dopo
+l'anteprima e ripetere la conferma; verificare rifiuto integrale e registro.
+
+**Applicazione e collaudo riferiti dall'utente — 30 novembre 2026 [C].**
+Confermati script applicato, apertura del modello e menu Excel; anteprima,
+conferma e riapertura di mat001 ad acquisto con fornitore F001 e mat002
+senza acquisto/fornitore con costo zero. Confermati rifiuti per codici gia
+presenti anche disattivati, duplicati nel file, fornitore senza acquisto,
+costo vuoto, negativo o con cinque decimali, UM e fornitore inesistenti,
+codice oltre 50 caratteri, descrizione oltre 200 e formule operative.
+Confermati rifiuti alla conferma per codice creato dopo l'anteprima e per UM
+o fornitore disattivati dopo l'anteprima. Confermato il registro con
+completamenti e rifiuti a zero materiali, distinguendo gli errori di sola
+anteprima non registrati. Il percorso di collaudo richiesto e positivo
+secondo le risposte dell'utente; non e una verifica runtime autonoma
+dell'agente. Questo esito aggiorna le indicazioni di collaudo pendente sopra.
+
 ## 6. Implementazioni e proposte non promosse a decisioni
 
 ### 6.1 Implementazioni documentate [C]

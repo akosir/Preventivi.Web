@@ -5,6 +5,44 @@ versionati del progetto.
 
 ## Regole
 
+### Importazione Excel Materiali — Decisioni 397–401
+
+Applicare `06_Aggiornamenti/PFW_05_Importazione_Materiali.sql` dopo
+`2026112701`. Registra `2026112801`, codice `PFW-IMPORT-MATERIALI`, richiesto
+dal codice aggiornato. Script predisposto, non applicato dall'agente.
+Selezionare il database previsto e riavviare l'applicazione dopo lo script.
+
+Nuovi oggetti: MaterialiImportazioni (completamenti e rifiuti), indice univoco
+delle impronte completate, trigger di immutabilita e procedure
+Anagrafiche_Materiali_Importazione_Valida e _Applica. Nessuna modifica alle
+tabelle esistenti e nessuna anagrafica di prova. Solo nuovi materiali attivi;
+nessun aggiornamento o riattivazione di codici presenti, anche non attivi.
+
+Il file si collega a UM e fornitori attivi per codice, secondo le collation
+installate. I tipi, i costi e il vincolo fornitore/gestione acquisto seguono
+l'anagrafica. La transazione ripete tutti i controlli sotto blocco, confronta
+i conteggi e annulla l'intero file in caso di errore. Il registro conserva
+completamenti e rifiuti SQL; gli errori prima della chiamata SQL non scrivono.
+La migrazione e transazionale e la riesecuzione con gli stessi metadati e
+impronta non riapplica modifiche. Non aggiorna distinte o preventivi.
+
+Verifiche: 455 test, quattro batch ScriptDom validi, SHA-256 corretto e
+modello OpenXML valido. In sola lettura verificati tipi/lunghezze/collation
+sul database configurato, ancora a versione 2026112701. Applicazione della
+migrazione e collaudo runtime devono essere confermati dall'utente.
+
+```sql
+SELECT IdImportazione, NomeFile, Utente, DataOperazione, Stato,
+       NumeroMateriali, Messaggio
+FROM dbo.MaterialiImportazioni
+ORDER BY DataOperazione DESC;
+```
+
+Per il pacchetto Materiali, il 30 novembre l'utente ha confermato
+script applicato e collaudo positivo: inserimenti, rifiuti, concorrenza e
+registro esiti. Non e stata eseguita una nuova verifica autonoma del registro
+VersioniSchema da parte dell'agente.
+
 ### Correzione importazione Distinta e trigger — 27 novembre 2026
 
 Applicare `06_Aggiornamenti/PFW_04_Importazione_Distinta_Trigger.sql` dopo

@@ -11,7 +11,10 @@
         <h1 class="h3 mb-1">Materiali</h1>
         <p class="pfw-secondary-text mb-0">Anagrafica costi e approvvigionamento materiali</p>
     </div>
-    <a asp-page="./Nuovo" class="pfw-btn pfw-btn-primary">Nuovo</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-page="./Importa" class="pfw-btn pfw-btn-secondary">Importa Excel</a>
+        <a asp-page="./Nuovo" class="pfw-btn pfw-btn-primary">Nuovo</a>
+    </div>
 </div>
 
 @if (TempData["MessaggioSuccesso"] is string messaggio)
