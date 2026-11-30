@@ -2897,6 +2897,91 @@ anteprima non registrati. Il percorso di collaudo richiesto e positivo
 secondo le risposte dell'utente; non e una verifica runtime autonoma
 dell'agente. Questo esito aggiorna le indicazioni di collaudo pendente sopra.
 
+### 5.37 Importazione Excel Lavorazioni — Decisioni 402–406
+
+**Classificazione:** [D]. Decisioni e implementazione confermate separatamente
+dall'utente nella sessione Work del 30 novembre 2026.
+
+- **402 — Foglio unico.** Un foglio operativo Lavorazioni con Codice,
+  Descrizione, Interna/Esterna, Costo orario, Setup min, Tempo pezzo min,
+  Acquistabile esternamente, Fornitore e Note.
+- **403 — Selezioni guidate.** Menu per tipologia, acquisto esterno e
+  fornitore, secondo le regole dell'anagrafica e senza ID del database.
+- **404 — Solo nuove lavorazioni.** Rifiutare codici presenti anche non
+  attivi e duplicati nel file; nessun aggiornamento o riattivazione implicita.
+- **405 — Anteprima completa.** Tutti i valori ed errori per riga, controllo
+  di costi, tempi e precisioni senza arrotondamenti o scritture.
+- **406 — Conferma controllata.** Transazione unica, controlli ripetuti e
+  registro esiti; nessun aggiornamento automatico di distinte o preventivi.
+
+**Implementazione [C].** Collegamento Importa Excel nell'elenco Lavorazioni,
+pagina PFW con permesso Anagrafiche e tre menu nel modello: Interna/Esterna,
+Acquistabile esternamente Si/No, codice fornitore. Ragioni sociali disponibili
+nel foglio di supporto; inclusi solo fornitori attivi al download.
+
+Codice obbligatorio (50), Descrizione obbligatoria (150), tipologia obbligatoria
+Interna/Esterna. Costi e tempi obbligatori anche se zero, senza default:
+Costo orario e Tempo pezzo DECIMAL(18,4), Setup DECIMAL(18,2), tutti non
+negativi. Virgola o punto decimale, nessun separatore delle migliaia e nessun
+arrotondamento. Controllo lessicale dei decimali prima della conversione C#
+per rifiutare anche cifre non nulle oltre la precisione di decimal.
+Fornitore facoltativo (30), ammesso solo se Acquistabile esternamente Si;
+Note facoltative (500). La regola segue il flag come nell'anagrafica esistente.
+Le nuove lavorazioni vengono inserite attive.
+
+UI -> ILavorazioniImportazioneService -> repository -> SQL. Anteprima
+senza scritture protetta per 20 minuti, legata a file, SHA-256, nome, utente
+autenticato e identificativo operazione stabile. La conferma ricontrolla il
+contenuto; SQL rivalida nella transazione secondo la collation installata.
+sp_getapplock e UPDLOCK/HOLDLOCK proteggono controlli, codici e fornitori fino
+al commit; verifica del conteggio inserito e rollback dell'intero file in
+caso di errore. Duplicati, riapplicazioni e fornitori divenuti non attivi
+sono rifiutati. Nessun fallback Sistema e nessuna importazione di allegati.
+
+PFW_06_Importazione_Lavorazioni.sql richiede 2026112801 e registra 2026113001,
+codice PFW-IMPORT-LAVORAZIONI, ora richiesto dal codice. Nuovi oggetti:
+LavorazioniImportazioni, indice univoco delle impronte completate, trigger
+immutabile, Anagrafiche_Lavorazioni_Importazione_Valida e _Applica.
+Il registro conserva completamenti e rifiuti SQL con zero lavorazioni per
+questi ultimi. Gli errori prima della chiamata SQL non scrivono nel registro.
+Nessuna modifica alle tabelle esistenti o alle loro righe, nessuna creazione
+di fornitori, nessun aggiornamento di distinte, cicli o preventivi.
+
+**Verifiche [C].** Compilazione senza avvisi/errori. Superati 386 test Web
+e 122 Data (508 totali), con repository simulati: menu, codici con zeri
+iniziali, numeri italiani, zero, vuoti, limiti, precisioni, formule, dati
+di conferma protetti, scadenza, cambio utente, errori e autorizzazione.
+ScriptDom: quattro batch senza errori (esterno, due procedure, trigger),
+impronta SHA-256 verificata. Modello generato: OpenXML senza errori.
+Letture sul database configurato hanno confermato lunghezze, tipi e
+precisioni effettive delle colonne Lavorazioni e versione 2026112801.
+Nessuna esecuzione SQL modificativa da parte dell'agente. Script ancora
+da applicare, apertura in Excel e collaudo runtime ancora da eseguire.
+Nessun commit o push.
+
+**Collaudo da eseguire.** Dopo PFW_06 e riavvio: verificare modello/menu,
+importare una lavorazione interna e una con acquisto esterno e fornitore,
+confrontare anteprima e valori salvati. Provare codici presenti anche non
+attivi, duplicati, fornitore senza flag, fornitore inesistente/non attivo,
+vuoti, valori negativi, precisioni/campi oltre limite e formule. Creare un
+codice o disattivare il fornitore dopo l'anteprima; confermare il rifiuto
+integrale. Verificare il registro e il blocco della conferma ripetuta.
+
+**Applicazione e collaudo riferiti dall'utente — 30 novembre 2026 [C].**
+Confermati script eseguito, apertura del modello e menu; anteprima valida,
+conferma e riapertura di una lavorazione interna senza acquisto/fornitore e
+una esterna acquistabile con fornitore. Confermata corrispondenza dei valori.
+Verificati dall'utente i rifiuti per codici esistenti anche disattivati,
+duplicati nel file, fornitore senza flag, costo negativo, setup con tre
+decimali, costo orario e tempo pezzo con cinque decimali, setup vuoto,
+descrizione oltre 150 caratteri e formule operative. Confermati il rifiuto
+integrale per codice creato o fornitore disattivato dopo l'anteprima e il
+registro con completamenti e rifiuti a zero lavorazioni. Gli errori di sola
+anteprima restano non registrati. Questi riscontri aggiornano il collaudo
+pendente sopra descritto e sono dichiarazioni dell'utente, non esecuzioni
+runtime autonome dell'agente. Non attestano ulteriori prove non riferite.
+L'utente ha richiesto di procedere con commit e push del pacchetto.
+
 ## 6. Implementazioni e proposte non promosse a decisioni
 
 ### 6.1 Implementazioni documentate [C]

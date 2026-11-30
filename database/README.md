@@ -5,6 +5,45 @@ versionati del progetto.
 
 ## Regole
 
+### Importazione Excel Lavorazioni — Decisioni 402–406
+
+Applicare `06_Aggiornamenti/PFW_06_Importazione_Lavorazioni.sql` dopo
+`2026112801`. Registra `2026113001`, codice `PFW-IMPORT-LAVORAZIONI`,
+richiesto dall'app aggiornata. Script predisposto e non applicato dall'agente.
+Selezionare il database previsto e riavviare l'app dopo lo script.
+
+Nuovi oggetti: LavorazioniImportazioni, indice univoco delle impronte
+completate, trigger di immutabilita, Anagrafiche_Lavorazioni_Importazione_Valida
+e _Applica. Solo nuove lavorazioni attive, senza aggiornamenti/riattivazioni
+di codici presenti, anche non attivi. Nessuna anagrafica di prova o modifica
+di strutture esistenti. Non aggiorna distinte, cicli o preventivi.
+
+Costi e tempi sono non negativi, senza arrotondamenti: costo orario e tempo
+pezzo DECIMAL(18,4), setup DECIMAL(18,2). Il fornitore attivo e facoltativo
+e ammesso solo con flag Acquistabile esternamente. I codici sono confrontati
+con le collation effettive installate. La transazione ripete i controlli
+sotto blocco, verifica i conteggi e annulla tutto in caso di errore; registra
+completamenti e rifiuti SQL, questi ultimi con zero lavorazioni. Gli errori
+di sola anteprima non scrivono. Riesecuzione migrazione con stessi metadati
+e impronta senza nuove modifiche.
+
+Verifiche locali: 508 test, quattro batch ScriptDom validi, impronta SHA-256
+e modello OpenXML verificati. In sola lettura verificati tipi e lunghezze
+installati, database ancora a versione 2026112801. Collaudo SQL e runtime
+da eseguire dopo l'applicazione dello script.
+
+```sql
+SELECT IdImportazione, NomeFile, Utente, DataOperazione, Stato,
+       NumeroLavorazioni, Messaggio
+FROM dbo.LavorazioniImportazioni
+ORDER BY DataOperazione DESC;
+```
+
+Il 30 novembre 2026 l'utente ha confermato l'esecuzione di PFW_06 e il
+collaudo positivo: modello, menu, anteprima, inserimento e riapertura,
+validazioni, concorrenza e registro esiti. Non e stata eseguita una nuova
+verifica autonoma di VersioniSchema da parte dell'agente.
+
 ### Importazione Excel Materiali — Decisioni 397–401
 
 Applicare `06_Aggiornamenti/PFW_05_Importazione_Materiali.sql` dopo
