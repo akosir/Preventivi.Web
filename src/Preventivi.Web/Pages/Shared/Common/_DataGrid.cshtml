@@ -12,21 +12,21 @@
 }
 else
 {
-    <div class="common-datagrid-wrapper">
+    <div class="table-responsive">
 
-        <table class="common-datagrid">
+        <table class="table pfw-table align-middle mb-0">
 
             <thead>
                 <tr>
 
                     @foreach (var colonna in Model.Colonne)
                     {
-                        <th class="@colonna.CssClass">
+                        <th scope="col" class="@colonna.CssClass">
                             @colonna.Titolo
                         </th>
                     }
 
-                    <th class="common-datagrid-actions-header">
+                    <th scope="col" class="text-end text-nowrap">
                         Azioni
                     </th>
 
@@ -45,7 +45,7 @@ else
                                 colonna.Chiave,
                                 out var cella);
 
-                            <td class="@cella?.CssClass">
+                            <td class="@colonna.CssClass @cella?.CssClass">
 
                                 @if (cella is not null &&
                                      !string.IsNullOrWhiteSpace(
@@ -61,13 +61,15 @@ else
                                 }
                                 else
                                 {
-                                    @cella?.Testo
+                                    @(string.IsNullOrWhiteSpace(cella?.Testo) ? "-" : cella.Testo)
                                 }
 
                             </td>
                         }
 
-                        <td class="common-datagrid-actions">
+                        <td class="text-end text-nowrap">
+
+                            <div class="d-inline-flex flex-wrap justify-content-end align-items-center gap-2">
 
                             @foreach (var azione in riga.Azioni)
                             {
@@ -83,6 +85,8 @@ else
 
                                 </a>
                             }
+
+                            </div>
 
                         </td>
 

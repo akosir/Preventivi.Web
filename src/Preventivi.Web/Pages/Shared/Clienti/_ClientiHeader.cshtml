@@ -2,7 +2,7 @@
 
 <div class="pfw-panel mb-3">
 
-    <div class="pfw-panel-header">
+    <div class="pfw-panel-header flex-wrap border-bottom-0">
 
         <div>
 
@@ -19,13 +19,17 @@
 
         </div>
 
-        @if (!string.IsNullOrWhiteSpace(Model.TestoPulsanteNuovo) &&
-             !string.IsNullOrWhiteSpace(Model.UrlNuovo) && Model.UrlNuovo != "#")
-        {
-            <a href="@Model.UrlNuovo" class="pfw-btn pfw-btn-primary">
-                @Model.TestoPulsanteNuovo
-            </a>
-        }
+        <div class="d-flex flex-wrap gap-2">
+            @if (!string.IsNullOrWhiteSpace(Model.UrlImportaExcel) && Model.UrlImportaExcel != "#")
+            {
+                <a href="@Model.UrlImportaExcel" class="pfw-btn pfw-btn-secondary">Importa Excel</a>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.TestoPulsanteNuovo) &&
+                 !string.IsNullOrWhiteSpace(Model.UrlNuovo) && Model.UrlNuovo != "#")
+            {
+                <a href="@Model.UrlNuovo" class="pfw-btn pfw-btn-primary">@Model.TestoPulsanteNuovo</a>
+            }
+        </div>
 
     </div>
 

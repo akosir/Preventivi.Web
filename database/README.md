@@ -5,6 +5,39 @@ versionati del progetto.
 
 ## Regole
 
+### Importazione Excel Clienti — Decisioni 412–416
+
+Applicare `06_Aggiornamenti/PFW_08_Importazione_Clienti.sql` dopo
+`2026113002`. Registra `2026120101`, codice `PFW-IMPORT-CLIENTI`, richiesto
+dal codice aggiornato. Script predisposto, non applicato dall'agente.
+Selezionare il database previsto e riavviare l'app dopo lo script.
+
+Nuovi oggetti: ClientiImportazioni, indice univoco delle impronte
+completate, trigger di immutabilita e procedure Clienti_Importazione_Valida
+e Clienti_Importazione_Applica. Solo nuovi clienti attivi; nessun aggiornamento
+o riattivazione dei codici presenti anche disattivati. Non aggiunge colonne
+alla tabella Clienti: l'autore e registrato nel log dell'importazione,
+mentre DataCreazione/DataModifica sono i campi esistenti. Nessuna anagrafica
+di prova, nessun allegato o aggiornamento di documenti collegati.
+
+Transazione con rivalidazione di campi, email e codici secondo la collation
+installata, blocchi fino al commit e verifica del conteggio inserito.
+Un errore annulla tutto e registra Rifiutata con zero clienti. Gli errori
+di sola anteprima non scrivono. Riesecuzione della migrazione con stessi
+metadati e impronta senza nuove modifiche.
+
+Verifiche locali: 625 test, quattro batch ScriptDom validi, SHA-256 corretto
+e modello OpenXML valido. In sola lettura verificati tipi e lunghezze,
+database ancora a versione 2026113002. Applicazione SQL, apertura in Excel
+e collaudo runtime ancora da confermare dall'utente.
+
+```sql
+SELECT IdImportazione, NomeFile, Utente, DataOperazione, Stato,
+       NumeroClienti, Messaggio
+FROM dbo.ClientiImportazioni
+ORDER BY DataOperazione DESC;
+```
+
 ### Importazione Excel Fornitori — Decisioni 407–411
 
 Applicare `06_Aggiornamenti/PFW_07_Importazione_Fornitori.sql` dopo

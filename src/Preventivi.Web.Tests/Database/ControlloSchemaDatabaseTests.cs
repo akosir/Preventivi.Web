@@ -30,7 +30,8 @@ public sealed class ControlloSchemaDatabaseTests
     [InlineData(2026112701, CompatibilitaSchemaDatabase.Obsoleto)]
     [InlineData(2026112801, CompatibilitaSchemaDatabase.Obsoleto)]
     [InlineData(2026113001, CompatibilitaSchemaDatabase.Obsoleto)]
-    [InlineData(2026113003, CompatibilitaSchemaDatabase.Futuro)]
+    [InlineData(2026113002, CompatibilitaSchemaDatabase.Obsoleto)]
+    [InlineData(2026120102, CompatibilitaSchemaDatabase.Futuro)]
     public void Valuta_VersioneNonSupportata_BloccaApplicazione(
         int? versione,
         CompatibilitaSchemaDatabase compatibilitaAttesa)

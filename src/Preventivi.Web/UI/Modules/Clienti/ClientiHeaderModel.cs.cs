@@ -9,4 +9,6 @@ public sealed class ClientiHeaderModel
     public string TestoPulsanteNuovo { get; init; } = "";
 
     public string UrlNuovo { get; init; } = "#";
+
+    public string? UrlImportaExcel { get; init; }
 }

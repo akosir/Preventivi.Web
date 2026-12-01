@@ -20,19 +20,22 @@ public static class ClienteGridMapper
                 new()
                 {
                     Chiave = "codice",
-                    Titolo = "Codice"
+                    Titolo = "Codice",
+                    CssClass = "text-nowrap"
                 },
 
                 new()
                 {
                     Chiave = "ragioneSociale",
-                    Titolo = "Ragione Sociale"
+                    Titolo = "Ragione sociale",
+                    CssClass = "text-break"
                 },
 
                 new()
                 {
                     Chiave = "partitaIva",
-                    Titolo = "Partita IVA"
+                    Titolo = "Partita IVA",
+                    CssClass = "text-nowrap"
                 },
 
                 new()
@@ -44,19 +47,22 @@ public static class ClienteGridMapper
                 new()
                 {
                     Chiave = "telefono",
-                    Titolo = "Telefono"
+                    Titolo = "Telefono",
+                    CssClass = "text-nowrap"
                 },
 
                 new()
                 {
                     Chiave = "email",
-                    Titolo = "Email"
+                    Titolo = "Email",
+                    CssClass = "text-break"
                 },
 
                 new()
                 {
                     Chiave = "stato",
-                    Titolo = "Stato"
+                    Titolo = "Stato",
+                    CssClass = "text-nowrap"
                 }
             ],
 

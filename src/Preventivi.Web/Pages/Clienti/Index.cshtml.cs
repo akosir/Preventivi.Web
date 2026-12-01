@@ -57,7 +57,9 @@ public class IndexModel : PageModel
 
             TestoPulsanteNuovo = "Nuovo Cliente",
 
-            UrlNuovo = "/Clienti/Nuovo"
+            UrlNuovo = "/Clienti/Nuovo",
+
+            UrlImportaExcel = "/Clienti/Importa"
         };
 
         BarraRicerca = new ClientiSearchBarModel

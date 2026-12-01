@@ -3078,6 +3078,92 @@ riferite. Ultime verifiche automatiche: 412 test Web e 155 Data superati
 (567 totali), con modello OpenXML valido. Commit e push autorizzati
 esplicitamente dall'utente dopo il collaudo.
 
+### 5.39 Importazione Excel Clienti — Decisioni 412–416
+
+**Classificazione:** [D]. Decisioni e implementazione confermate separatamente
+dall'utente nella sessione Work del 1 dicembre 2026.
+
+- **412 — Foglio unico.** Codice, Ragione sociale, Partita IVA, Codice fiscale,
+  Indirizzo, CAP, Città, Provincia, Telefono ed Email. Obbligatori soltanto
+  Codice e Ragione sociale.
+- **413 — Solo nuovi clienti.** Bloccare codici esistenti, anche disattivati,
+  e duplicati nel file; nessun aggiornamento o riattivazione implicita.
+- **414 — Controlli coerenti.** Lunghezze e validazione email dell'anagrafica,
+  formato Testo esplicito per conservare gli zeri iniziali.
+- **415 — Anteprima completa.** Tutti i valori ed errori per riga senza
+  scrivere dati applicativi.
+- **416 — Conferma controllata.** Transazione unica, controlli ripetuti e
+  registro esiti; nuovi clienti attivi senza modificare clienti o documenti
+  esistenti.
+
+**Implementazione [C].** Collegamento Clienti -> Importa Excel, mantenendo
+il componente intestazione esistente. Nuova pagina PFW protetta dal permesso
+Clienti, coerente con la cartella /Clienti. DTO/contratti in Core.Clienti e
+repository/servizio in Data.Clienti. Catena UI -> IClientiImportazioneService
+-> repository -> SQL; nessuna dipendenza dal permesso Anagrafiche.
+
+Modello con un foglio operativo Clienti e Istruzioni, dieci colonne e prima
+riga vuota con stile Testo distinto (numFmtId 49 e applyNumberFormat),
+esteso come formato di colonna alle righe successive. Codice obbligatorio
+(30), Ragione sociale obbligatoria (150); facoltativi Partita IVA (20),
+Codice fiscale (20), Indirizzo (150), CAP (10), Città (100), Provincia (10),
+Telefono (50), Email (150). Campi vuoti normalizzati a null; conservati gli
+zeri iniziali, nessun troncamento o controllo fiscale aggiuntivo. Email
+validata tramite EmailAddressAttribute come nell'anagrafica Clienti.
+
+Anteprima senza scritture protetta per 20 minuti e legata a file, SHA-256,
+nome, utente autenticato e identificativo stabile. La conferma ricontrolla
+il contenuto; SQL rivalida obbligatorieta, lunghezze, email e codici secondo
+la collation installata. sp_getapplock e UPDLOCK/HOLDLOCK conservano i
+controlli fino al commit; conteggio inserimenti verificato e rollback
+integrale in caso di errore. Nessun fallback Sistema o importazione allegati.
+
+PFW_08_Importazione_Clienti.sql richiede 2026113002 e registra 2026120101,
+codice PFW-IMPORT-CLIENTI, ora richiesto dal codice aggiornato. Nuovi oggetti:
+ClientiImportazioni, indice univoco delle impronte completate, trigger
+immutabile, Clienti_Importazione_Valida e Clienti_Importazione_Applica.
+Esiti Completata oppure Rifiutata, questi ultimi con zero clienti; errori
+di sola anteprima senza registrazioni. La tabella Clienti esistente non ha
+UtenteCreazione/UtenteModifica: non vengono aggiunti campi; l'autore resta
+tracciato nel registro dell'importazione. L'inserimento valorizza i campi
+esistenti Attivo, DataCreazione e DataModifica. Nessuna modifica di righe
+preesistenti, richieste, campionature, articoli o preventivi.
+
+**Verifiche [C].** Compilazione senza avvisi/errori. 438 test Web e 187 Data
+superati (625 totali), con repository simulati: campi, limiti, email, zeri
+iniziali, stile Testo effettivo, facoltativi, formule, intestazioni/file
+errati, anteprima senza scritture, token/file modificati, scadenza, cambio
+utente, rifiuti e policy Clienti. ScriptDom: quattro batch validi (esterno,
+due procedure e trigger); SHA-256 verificato. Modello OpenXML senza errori.
+Letture sul database configurato hanno confermato campi, tipi, lunghezze,
+nullabilita e collation effettive di Clienti, assenza dei campi utente della
+testata e versione corrente 2026113002. Nessuna scrittura SQL o applicazione
+della migrazione da parte dell'agente. Collaudo runtime e apertura in Excel
+ancora da eseguire; nessun commit o push.
+
+**Collaudo da eseguire.** Dopo PFW_08 e riavvio: modello e zeri iniziali;
+anteprima, conferma e riapertura di un cliente minimo e uno completo.
+Verificare codici presenti anche disattivati, duplicati nel file, email
+errata, obbligatori vuoti, limiti e formule. Creare un codice dopo
+l'anteprima e verificare il rifiuto integrale. Controllare registro e
+conferma ripetuta, distinguendo gli errori di sola anteprima non registrati.
+
+**Aggiornamento collaudo, 01/12/2026.** L'utente ha dichiarato applicato
+lo script PFW_08 e comunicato esito positivo dei collaudi guidati
+dell'importazione Clienti, inclusi registro e casi di rifiuto. Sono riscontri
+runtime riferiti dall'utente, non nuove verifiche dirette del database
+da parte dell'agente.
+
+**Correzione layout elenco Clienti, 01/12/2026.** Su richiesta dell'utente,
+prima di commit e push: griglia collegata agli stili tabella PFW e Bootstrap
+gia caricati, scorrimento orizzontale su schermi stretti, spaziatura delle
+azioni e colonne, rimozione dei pannelli duplicati di intestazione e filtri.
+Importa Excel e Nuovo Cliente sono riuniti nell'intestazione. Il componente
+griglia condiviso conserva dati e azioni esistenti. Compilazione Web in
+output temporaneo completata con zero avvisi e zero errori; verifica visiva
+runtime della correzione ancora da eseguire. Nessuna modifica SQL per il
+layout; commit e push non eseguiti.
+
 ## 6. Implementazioni e proposte non promosse a decisioni
 
 ### 6.1 Implementazioni documentate [C]

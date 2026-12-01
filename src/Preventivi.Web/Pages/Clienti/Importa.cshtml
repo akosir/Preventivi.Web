@@ -1,0 +1,67 @@
+@page
+@model global::Preventivi.Web.Pages.Clienti.ImportaModel
+@{ ViewData["Title"] = "Importa clienti da Excel"; }
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div>
+        <div class="pfw-secondary-text mb-1"><a asp-page="./Index">Clienti</a> / Importazione Excel</div>
+        <h1 class="h3 mb-1">Importa nuovi clienti</h1>
+        <p class="pfw-secondary-text mb-0">Anteprima e conferma prima dell'inserimento. I clienti esistenti non vengono aggiornati.</p>
+    </div>
+    <a asp-page-handler="Modello" class="pfw-btn pfw-btn-secondary">Scarica modello Excel</a>
+</div>
+@if (!ViewData.ModelState.IsValid)
+{
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+}
+<section class="pfw-panel mb-3">
+    <div class="pfw-panel-header"><h2 class="pfw-panel-title">Carica il file</h2></div>
+    <div class="pfw-panel-body">
+        <p>Compila il foglio <strong>Clienti</strong>. Codice e ragione sociale sono obbligatori; gli altri campi sono facoltativi. Mantieni i codici, i dati fiscali, il CAP e il telefono come testo per conservare gli zeri iniziali.</p>
+        <form method="post" enctype="multipart/form-data" asp-page-handler="Anteprima" class="row g-3 align-items-end">
+            <div class="col-12 col-lg-9 pfw-field-required">
+                <label asp-for="Dati.File" class="form-label">File Excel</label>
+                <input asp-for="Dati.File" type="file" accept=".xlsx" class="form-control" required />
+                <span class="form-text">Solo .xlsx, massimo 2 MB. Vengono inseriti solo nuovi clienti attivi. Nessun aggiornamento o riattivazione dei codici presenti.</span>
+            </div>
+            <div class="col-12 col-lg-3"><button type="submit" class="pfw-btn pfw-btn-primary">Verifica e mostra anteprima</button></div>
+        </form>
+    </div>
+</section>
+@if (Model.Errori.Count > 0)
+{
+    <section class="pfw-panel mb-3">
+        <div class="pfw-panel-header"><h2 class="pfw-panel-title">Errori da correggere</h2></div>
+        <div class="pfw-panel-body"><p>Nessun cliente e stato importato. Correggi il file e caricalo nuovamente.</p></div>
+        <div class="table-responsive"><table class="table pfw-table mb-0">
+            <thead><tr><th>Foglio</th><th>Riga</th><th>Campo</th><th>Errore</th></tr></thead>
+            <tbody>@foreach (var errore in Model.Errori)
+            { <tr><td>@errore.Foglio</td><td>@(errore.RigaExcel > 0 ? errore.RigaExcel.ToString() : "-")</td><td>@errore.Campo</td><td>@errore.Messaggio</td></tr> }</tbody>
+        </table></div>
+    </section>
+}
+@if (Model.AnteprimaDisponibile)
+{
+    <section class="pfw-panel mb-3">
+        <div class="pfw-panel-header"><div><h2 class="pfw-panel-title">Anteprima nuovi clienti</h2><p class="pfw-secondary-text mb-0">@Model.NomeFile · @Model.Righe.Count clienti da inserire</p></div></div>
+        <div class="pfw-panel-body"><div class="alert alert-success mb-0">File valido. Nessun dato e stato ancora scritto. Tutti i nuovi clienti saranno attivi.</div></div>
+        <div class="table-responsive"><table class="table pfw-table mb-0">
+            <thead><tr><th>Riga</th><th>Codice</th><th>Ragione sociale</th><th>Partita IVA</th><th>Codice fiscale</th><th>Indirizzo</th><th>CAP</th><th>Città</th><th>Provincia</th><th>Telefono</th><th>Email</th></tr></thead>
+            <tbody>@foreach (var riga in Model.Righe)
+            {
+                <tr><td>@riga.RigaExcel</td><td>@riga.CodiceCliente</td><td>@riga.RagioneSociale</td>
+                    <td>@(riga.PartitaIVA ?? "-")</td><td>@(riga.CodiceFiscale ?? "-")</td><td>@(riga.Indirizzo ?? "-")</td>
+                    <td>@(riga.CAP ?? "-")</td><td>@(riga.Citta ?? "-")</td><td>@(riga.Provincia ?? "-")</td>
+                    <td>@(riga.Telefono ?? "-")</td><td>@(riga.Email ?? "-")</td></tr>
+            }</tbody>
+        </table></div>
+        <div class="pfw-panel-footer d-flex justify-content-end">
+            <form method="post" asp-page-handler="Applica">
+                <input asp-for="Dati.ContenutoBase64" type="hidden" />
+                <input asp-for="Dati.TokenAnteprima" type="hidden" />
+                <button type="submit" class="pfw-btn pfw-btn-primary" onclick="return confirm('Confermare l’importazione di tutti i clienti?');">Conferma importazione</button>
+            </form>
+        </div>
+    </section>
+}
+<a asp-page="./Index" class="pfw-btn pfw-btn-secondary">Torna ai clienti</a>
