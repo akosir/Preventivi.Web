@@ -8,7 +8,8 @@
         <h1 class="h3 mb-1">Fornitori</h1>
         <p class="pfw-secondary-text mb-0">Anagrafica fornitori e documenti collegati</p>
     </div>
-    <div class="d-flex gap-2"><a asp-page="./Nuovo" class="pfw-btn pfw-btn-primary">Nuovo</a>
+    <div class="d-flex flex-wrap gap-2"><a asp-page="./Importa" class="pfw-btn pfw-btn-secondary">Importa Excel</a>
+    <a asp-page="./Nuovo" class="pfw-btn pfw-btn-primary">Nuovo</a>
     <a asp-page="./Stampa" asp-route-ricerca="@Model.Ricerca" asp-route-stato="@Model.Stato" class="pfw-btn pfw-btn-secondary">Stampa risultati</a></div>
 </div>
 

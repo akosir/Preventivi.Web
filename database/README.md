@@ -5,6 +5,44 @@ versionati del progetto.
 
 ## Regole
 
+### Importazione Excel Fornitori — Decisioni 407–411
+
+Applicare `06_Aggiornamenti/PFW_07_Importazione_Fornitori.sql` dopo
+`2026113001`. Registra `2026113002`, codice `PFW-IMPORT-FORNITORI`, richiesto
+dal codice aggiornato. Script predisposto, non applicato dall'agente.
+Selezionare il database previsto e riavviare l'app dopo lo script.
+
+Nuovi oggetti: FornitoriImportazioni, indice univoco delle impronte
+completate, trigger di immutabilita e procedure
+Anagrafiche_Fornitori_Importazione_Valida e _Applica. Solo nuovi fornitori
+attivi, senza aggiornamenti o riattivazioni di quelli presenti anche non
+attivi. Nessuna modifica alle tabelle esistenti, nessuna anagrafica di prova,
+nessun allegato o aggiornamento dei documenti collegati.
+
+La transazione rivalida campi, email e codici secondo la collation installata,
+mantiene blocchi fino al commit, verifica i conteggi e annulla tutto in caso
+di errore. Registra completamenti e rifiuti SQL, questi ultimi con zero
+fornitori; gli errori di sola anteprima non scrivono. Riesecuzione migrazione
+con gli stessi metadati e impronta senza nuove modifiche.
+
+Verifiche locali: 566 test, quattro batch ScriptDom validi, SHA-256 corretto,
+modello OpenXML valido. In sola lettura verificati tipi, limiti e nullabilita
+installati, database ancora a versione 2026113001. Applicazione e collaudo
+runtime ancora da confermare dall'utente.
+
+```sql
+SELECT IdImportazione, NomeFile, Utente, DataOperazione, Stato,
+       NumeroFornitori, Messaggio
+FROM dbo.FornitoriImportazioni
+ORDER BY DataOperazione DESC;
+```
+
+Il 1 dicembre 2026 l'utente ha confermato il collaudo del pacchetto Fornitori,
+compresa la correzione del formato Testo nel modello, gli inserimenti con
+zeri iniziali, i rifiuti, la concorrenza e il registro esiti. Ultime verifiche
+automatiche: 412 test Web e 155 Data (567 totali). Non e stata effettuata
+una nuova verifica autonoma di VersioniSchema da parte dell'agente.
+
 ### Importazione Excel Lavorazioni — Decisioni 402–406
 
 Applicare `06_Aggiornamenti/PFW_06_Importazione_Lavorazioni.sql` dopo

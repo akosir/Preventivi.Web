@@ -2982,6 +2982,102 @@ pendente sopra descritto e sono dichiarazioni dell'utente, non esecuzioni
 runtime autonome dell'agente. Non attestano ulteriori prove non riferite.
 L'utente ha richiesto di procedere con commit e push del pacchetto.
 
+### 5.38 Importazione Excel Fornitori — Decisioni 407–411
+
+**Classificazione:** [D]. Decisioni e implementazione confermate separatamente
+dall'utente nella sessione Work del 30 novembre 2026.
+
+- **407 — Foglio unico.** Codice, Ragione sociale, Partita IVA, Codice fiscale,
+  Indirizzo, CAP, Città, Provincia, Telefono, Email e Referente. Obbligatori
+  soltanto Codice e Ragione sociale.
+- **408 — Solo nuovi fornitori.** Bloccare codici presenti anche disattivati
+  e duplicati nel file; nessun aggiornamento o riattivazione implicita.
+- **409 — Controlli coerenti.** Lunghezze e validazione email dell'anagrafica;
+  conservazione degli zeri iniziali nei campi testuali.
+- **410 — Anteprima completa.** Tutti i valori ed errori per riga, senza
+  scritture di dati applicativi.
+- **411 — Conferma controllata.** Transazione unica, controlli ripetuti e
+  registro esiti; nuovi fornitori attivi e fornitori esistenti invariati.
+
+**Implementazione [C].** Collegamento Importa Excel nell'elenco Fornitori e
+pagina PFW protetta dal permesso Anagrafiche. Un foglio operativo Fornitori,
+piu Istruzioni, con tutte le colonne in formato testo. Nessun ID richiesto.
+Codice obbligatorio (30), Ragione sociale obbligatoria (150); facoltativi
+Partita IVA (20), Codice fiscale (20), Indirizzo (150), CAP (10), Città (100),
+Provincia (10), Telefono (50), Email (150), Referente (100). Campi facoltativi
+vuoti normalizzati a null; nessun troncamento o conversione numerica dei
+codici/CAP/dati fiscali/telefono. EmailAddressAttribute come nella maschera
+Fornitori; nessuna nuova verifica fiscale o del recapito email.
+
+UI -> IFornitoriImportazioneService -> repository -> SQL. Anteprima senza
+scritture, token protetto valido 20 minuti legato a file, SHA-256, nome,
+utente autenticato e identificativo stabile dell'operazione. Conferma con
+nuova lettura del file e validazione SQL nella transazione. sp_getapplock e
+UPDLOCK/HOLDLOCK conservano i controlli sui codici, confrontati secondo la
+collation effettiva. Verifica del conteggio inserito e rollback integrale.
+Nessun fallback Sistema. Errori di sola anteprima senza registro SQL.
+
+PFW_07_Importazione_Fornitori.sql richiede 2026113001 e registra 2026113002,
+codice PFW-IMPORT-FORNITORI, richiesto dal codice aggiornato. Nuovi oggetti:
+FornitoriImportazioni, indice univoco delle impronte completate, trigger
+immutabile, Anagrafiche_Fornitori_Importazione_Valida e _Applica. SQL ripete
+limiti, obbligatorieta, controllo strutturale email e duplicati prima degli
+inserimenti. Esiti Completata oppure Rifiutata, con zero fornitori nei rifiuti;
+nessuna modifica delle righe preesistenti o creazione di anagrafiche di prova.
+Nessun allegato importato e nessuna modifica di materiali, lavorazioni,
+ordini, distinte o preventivi. Nessun aggiornamento o riattivazione automatica.
+
+**Verifiche [C].** Compilazione senza avvisi/errori; 411 test Web e 155 Data
+superati (566 totali), con repository simulati. Coperti campi e limiti,
+email coerente con l'attributo esistente, zeri iniziali, campi facoltativi,
+formule anche nelle intestazioni, file invalidi, anteprima senza scritture,
+conferma protetta, cambio utente, scadenza, rifiuti e autorizzazione.
+ScriptDom: quattro batch validi (esterno, due procedure, trigger); SHA-256
+del payload corretto. Modello generato: validazione OpenXML senza errori.
+Letture sul database configurato hanno confermato tipi, lunghezze, nullabilita
+e collation dei campi Fornitori e versione corrente 2026113001.
+Nessuna scrittura SQL o applicazione della migrazione da parte dell'agente.
+Il collaudo runtime e l'apertura in Excel restano da eseguire. Nessun commit
+o push.
+
+**Collaudo da eseguire.** Applicare PFW_07 e riavviare l'app. Verificare modello,
+inserimento con soli campi obbligatori e con tutti i campi, zeri iniziali,
+anteprima, conferma e riapertura. Provare codici presenti anche disattivati,
+duplicati, obbligatori vuoti, tutti i testi oltre limite, email non valida e
+formule. Creare un codice dopo l'anteprima e verificare il rifiuto integrale.
+Controllare il registro e il blocco della conferma ripetuta, distinguendo
+gli errori di sola anteprima non registrati.
+
+**Riscontro e correzione del formato testo Fornitori [C].** L'utente ha
+confermato script eseguito e apertura del modello, poi ha segnalato la perdita
+dello zero iniziale digitando il telefono in Excel. Il generatore usava
+lo stile predefinito zero per il testo. Ora lo stile Normal resta Generale
+e uno stile Testo distinto, con numFmtId 49 e applyNumberFormat esplicito,
+e assegnato alle undici colonne e alle celle della prima riga dati vuota.
+Anche le righe successive ereditano lo stile Testo della colonna.
+I test verificano il riferimento effettivo allo stile delle celle/colonne,
+non soltanto la presenza di un formato Testo nel file. Superati 412 test Web;
+nessun cambiamento a SQL, schema o logica Data. Serve un nuovo download del
+modello dopo la ricompilazione/riavvio. Il riscontro interattivo in Excel
+resta da confermare; la correzione non recupera zeri gia persi nei file
+compilati. Nessun nuovo script da applicare, nessun commit o push.
+
+**Chiusura collaudo riferita dall'utente — 1 dicembre 2026 [C].** Confermati
+script applicato, apertura del modello e correzione della conservazione degli
+zeri iniziali. Confermati anteprima, inserimento e riapertura di un fornitore
+con soli campi obbligatori e uno completo, con valori coerenti e zeri
+iniziali conservati. Confermati rifiuti per codici presenti anche disattivati,
+duplicati nel file, email non valida, codice oltre 30 caratteri, ragione
+sociale oltre 150 o vuota e formule operative nel telefono. Confermato il
+rifiuto integrale del file quando un codice viene creato dopo l'anteprima.
+Confermato il registro con completamenti e rifiuti a zero fornitori, esclusi
+gli errori di sola anteprima. Questi sono riscontri runtime dichiarati
+dall'utente, non verifiche autonome dell'agente, e aggiornano le indicazioni
+di collaudo pendente sopra riportate. Non attestano prove ulteriori non
+riferite. Ultime verifiche automatiche: 412 test Web e 155 Data superati
+(567 totali), con modello OpenXML valido. Commit e push autorizzati
+esplicitamente dall'utente dopo il collaudo.
+
 ## 6. Implementazioni e proposte non promosse a decisioni
 
 ### 6.1 Implementazioni documentate [C]
